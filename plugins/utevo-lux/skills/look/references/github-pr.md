@@ -67,7 +67,23 @@ Prefer a single consolidated review. A plain general comment does not record a f
 
 - **Inline thread:** reply to the root using `POST repos/OWNER/REPO/pulls/NUMBER/comments` with `in_reply_to` (the numeric REST ID of the root comment) and `body`. Do not use the review ID or the thread's GraphQL node ID in place of the comment.
 - **Review body or general comment:** post to `repos/OWNER/REPO/issues/NUMBER/comments`, including a link to the originating comment or review and the item addressed. That channel does not carry inline review threads.
-- **Resolving a thread:** a separate operation, using the thread's GraphQL ID; replying does not resolve, and resolving does not mean approval. Only do it if that action was requested.
+- **Resolving a thread:** a separate operation, using the thread's GraphQL ID (`id` from the thread query above); replying does not resolve, and resolving does not mean approval. Only do it when the active skill or the user calls for it, and only after the reply is published:
+
+  ```sh
+  gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { id isResolved } } }' -f id=THREAD_ID
+  ```
+
+  Check that the response says `isResolved: true`, then rerun the thread query to confirm nothing was left open.
+- **Ticking a checklist item:** a checklist lives in the body of a review or a comment, often written by a bot. Re-read the current body right before editing, because bots rewrite their summaries on new pushes, and change only the line of that item from `- [ ]` to `- [x]`, keeping the rest byte for byte (assert that the line occurs exactly once before replacing it). Send the whole new body from a UTF-8 file:
+
+  ```sh
+  gh api REVIEW_OR_COMMENT_URL --jq .body > body.md     # edit body.md, then:
+  gh api -X PUT repos/OWNER/REPO/pulls/NUMBER/reviews/REVIEW_ID -F body=@body.md     # review body
+  gh api -X PATCH repos/OWNER/REPO/issues/comments/COMMENT_ID -F body=@body.md       # general comment
+  gh api -X PATCH repos/OWNER/REPO/pulls/comments/COMMENT_ID -F body=@body.md        # inline comment
+  ```
+
+  Re-read the body to confirm the tick; a permission error leaves the item pending.
 
 For multi-line text, prefer a structured argument or a UTF-8 file: `gh api --method POST <endpoint> --input <payload.json>` or, for a general comment, `gh pr comment NUMBER --repo OWNER/REPO --body-file <reply.md>`. Generate the JSON with a serializer. Do not assemble shell from PR text, and do not lose line breaks while escaping the message.
 
