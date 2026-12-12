@@ -21,7 +21,7 @@ hi → mission → equip → hunt → look → exura
 
 <img src="plugins/utevo-lux/assets/look-golden-helmet.gif" alt="Golden Helmet" width="20"> **[look](plugins/utevo-lux/skills/look/SKILL.md)** — Looks at the item a friend found: PR, issues, and discussions; points out demonstrable problems.
 
-<img src="plugins/utevo-lux/assets/exura-health-potion.gif" alt="Health Potion" width="20"> **[exura](plugins/utevo-lux/skills/exura/SKILL.md)** — Heals the PR wounded on the hunt: one commit per change, with a reply at the source.
+<img src="plugins/utevo-lux/assets/exura-health-potion.gif" alt="Health Potion" width="20"> **[exura](plugins/utevo-lux/skills/exura/SKILL.md)** — Heals the PR wounded on the hunt, including what Codacy and SonarQube report: one commit per change, a reply at the source, and every thread resolved.
 
 <img src="plugins/utevo-lux/assets/bug.gif" alt="Bug" width="20"> **[bug](plugins/utevo-lux/skills/bug/SKILL.md)** — Tracks the bug to its lair and finds the root cause; slays it when asked or with `--fix`.
 
@@ -100,7 +100,7 @@ The `.cursor-plugin/marketplace.json` catalog prepares the repository for distri
 
 Adapt the prefix to your install mode. A new session needs to receive the previous plan/context: the skills do not generate memory files.
 
-`look` delivers the review in the conversation; `--publish` or an explicit request authorizes publishing to the PR. Explicitly invoking `exura` includes fixing, testing, committing, pushing, and replying; `--local` prepares the commits and drafts without pushing or commenting. Each one respects the available authorizations and tools.
+`look` delivers the review in the conversation; `--publish` or an explicit request authorizes publishing to the PR. Explicitly invoking `exura` includes reading the code-quality analyzers (Codacy, SonarQube), fixing, testing, committing, pushing, replying, ticking the analyzers' test suggestions with a separate comment for each, and resolving every thread; `--local` prepares the commits and drafts without pushing or commenting. Each one respects the available authorizations and tools.
 
 GitHub reviews need access through the connector or the `gh` CLI. External research needs search/web access. UI verification needs a real browser; unavailability is stated.
 
@@ -707,7 +707,7 @@ This section collects the papers and benchmarks behind them, one entry per bench
 <details>
 <summary><b>Explanations and acceptance</b> — does attaching evidence make the reply safer?</summary>
 
-**Used in** · [`exura` › 4. Update the PR and reply](plugins/utevo-lux/skills/exura/SKILL.md#4-update-the-pr-and-reply) — replying with the commit link and the concrete verification result, and leaving the thread open for the reviewer.
+**Used in** · [`exura` › 4. Update the PR and reply](plugins/utevo-lux/skills/exura/SKILL.md#4-update-the-pr-and-reply) — replying with the commit link, the cause, the change and the concrete verification result, then resolving the thread.
 
 **Benchmark** · [Does the Whole Exceed its Parts? The Effect of AI Explanations on Complementary Team Performance](https://arxiv.org/abs/2006.14779) — Bansal, Wu, Zhou, Fok, Nushi, Kamar, Ribeiro & Weld, CHI 2021 (`arXiv:2006.14779`). Mixed-method user studies across three datasets, with an AI whose accuracy was comparable to the human's.
 
@@ -715,7 +715,7 @@ This section collects the papers and benchmarks behind them, one entry per bench
 
 **What it reports.** It does not. "Explanations increased the chance that humans will accept the AI's recommendation, **regardless of its correctness**." Complementary improvements existed, but "they were not increased by explanations". The reader gets more confident without getting more discriminating.
 
-**Why this complicates `exura`.** The reply format here is exactly an explanation attached to a recommendation: a commit link plus a verification result. On this evidence it will raise the reviewer's acceptance whether or not the fix is right — which is a real risk precisely when the agent has misread the request. The counterweights the skill already carries are the ones that matter: leave the thread open rather than resolving it, state limitations alongside the verification, and give the reviewer something they can run rather than a claim they can only believe. This is the one place in this section where the skill's own instruction is in tension with the evidence rather than supported by it.
+**Why this complicates `exura`.** The reply format here is exactly an explanation attached to a recommendation: a commit link plus a verification result. On this evidence it will raise the reviewer's acceptance whether or not the fix is right — which is a real risk precisely when the agent has misread the request. The counterweights the skill carries are the ones that matter: state the cause and the limitations alongside the verification, give the reviewer something they can run rather than a claim they can only believe, and keep open any thread whose reply still asks the reviewer a question. The skill resolves every other thread, so a resolved thread is a reply to check, not a verdict; reopening it costs the reviewer one click. This is the one place in this section where the skill's own instruction is in tension with the evidence rather than supported by it.
 
 **Where the benchmark stops.** Lay participants on classification tasks, not engineers reading a diff in their own codebase, where the reader is far better equipped to check. Nobody has measured whether a rich reply on a PR changes re-review rates, which is the version of the question that would settle it.
 
